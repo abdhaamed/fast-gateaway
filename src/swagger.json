@@ -1,0 +1,424 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "FAST Fintech API Documentation",
+    "version": "1.0.0",
+    "description": "Dokumentasi API interaktif untuk FAST Fintech App. Menampilkan endpoints dari API Gateway dan Auth Service."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "API Gateway Server (Local)"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["API Gateway"],
+        "summary": "Check Health Gateway",
+        "description": "Mengecek status kesehatan dan uptime dari API Gateway.",
+        "responses": {
+          "200": {
+            "description": "Gateway berjalan dengan baik",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "service": { "type": "string", "example": "fast-gateway" },
+                    "uptime": { "type": "number", "example": 12.34 },
+                    "timestamp": { "type": "string", "example": "2026-05-19T02:10:32.000Z" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Auth Service"],
+        "summary": "Register with Email",
+        "description": "Mendaftarkan pengguna baru menggunakan email, nama, dan kata sandi.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password"],
+                "properties": {
+                  "name": { "type": "string", "example": "Abdurrahman" },
+                  "email": { "type": "string", "example": "abdhaamed@outlook.com" },
+                  "password": { "type": "string", "example": "Password123!" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registrasi berhasil, email verifikasi dikirim",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Registration successful. Please check your email to verify your account." },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": { "type": "string", "example": "38e61541-efab-4a1c-a7c4-cff1999211a9" },
+                            "name": { "type": "string", "example": "Abdurrahman" },
+                            "email": { "type": "string", "example": "abdhaamed@outlook.com" },
+                            "provider": { "type": "string", "example": "local" },
+                            "isVerified": { "type": "boolean", "example": false }
+                          }
+                        },
+                        "token": { "type": "string", "example": "eyJhbGciOiJIUzI1Ni..." }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validasi input gagal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Validation error" },
+                    "errors": {
+                      "type": "object",
+                      "properties": {
+                        "email": { "type": "array", "items": { "type": "string" }, "example": ["Please enter a valid email address"] }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email sudah terdaftar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Email already registered" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google": {
+      "post": {
+        "tags": ["Auth Service"],
+        "summary": "Register with Google",
+        "description": "Autentikasi menggunakan Google OAuth ID Token.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["idToken"],
+                "properties": {
+                  "idToken": { "type": "string", "example": "google-oauth2-id-token" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Autentikasi Google berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": { "type": "string", "example": "38e61541-efab-4a1c-a7c4-cff1999211a9" },
+                            "name": { "type": "string", "example": "Abdurrahman Google" },
+                            "email": { "type": "string", "example": "abdhaamed@gmail.com" },
+                            "provider": { "type": "string", "example": "google" },
+                            "isVerified": { "type": "boolean", "example": true }
+                          }
+                        },
+                        "token": { "type": "string", "example": "eyJhbGciOiJIUzI1Ni..." }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Auth Service"],
+        "summary": "Login with Email",
+        "description": "Autentikasi pengguna menggunakan email dan password untuk mendapatkan JWT token.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "abdhaamed@outlook.com" },
+                  "password": { "type": "string", "example": "Password123!" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Autentikasi berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Login successful" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": { "type": "string", "example": "38e61541-efab-4a1c-a7c4-cff1999211a9" },
+                            "name": { "type": "string", "example": "Abdurrahman" },
+                            "email": { "type": "string", "example": "abdhaamed@outlook.com" },
+                            "isVerified": { "type": "boolean", "example": true }
+                          }
+                        },
+                        "token": { "type": "string", "example": "eyJhbGciOiJIUzI1Ni..." }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Kredensial salah",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Invalid email or password" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/verify-email": {
+      "get": {
+        "tags": ["Auth Service"],
+        "summary": "Verify Email (GET)",
+        "description": "Memverifikasi email pengguna menggunakan token verifikasi hex sekali-pakai (bukan JWT token Bearer) yang dikirim ke log server/email.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "description": "Token verifikasi hex sekali-pakai (misal: b2a84a6c...)",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Email berhasil diverifikasi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Email verified successfully" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Token tidak valid atau sudah kadaluwarsa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Invalid or expired verification token" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/resend-verification": {
+      "post": {
+        "tags": ["Auth Service"],
+        "summary": "Resend Verification",
+        "description": "Mengirimkan ulang tautan dan token verifikasi ke email pengguna.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": {
+                  "email": { "type": "string", "example": "abdhaamed@outlook.com" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email verifikasi berhasil dikirim ulang",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Verification email resent successfully" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/profile": {
+      "get": {
+        "tags": ["Auth Service"],
+        "summary": "Get Profile",
+        "description": "Mendapatkan profil data user yang sedang login saat ini (Memerlukan JWT Bearer Token).",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil mengambil data profil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": {
+                          "type": "object",
+                          "properties": {
+                            "id": { "type": "string", "example": "38e61541-efab-4a1c-a7c4-cff1999211a9" },
+                            "name": { "type": "string", "example": "Abdurrahman" },
+                            "email": { "type": "string", "example": "abdhaamed@outlook.com" },
+                            "isVerified": { "type": "boolean", "example": true }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized - Token tidak dikirim atau tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": false },
+                    "message": { "type": "string", "example": "Unauthorized" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Auth Service"],
+        "summary": "Logout with JWT",
+        "description": "Keluar dari aplikasi dan mencabut hak akses JWT token (Memerlukan JWT Bearer Token).",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logout berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Logout successful" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}
